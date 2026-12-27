@@ -486,7 +486,7 @@ async function fromLink(url){
     const get=()=>fetch('https://r.jina.ai/'+url,{signal:c.signal});
     let r=await get().catch(()=>null);
     if(!r||!r.ok&&r.status!==429){await new Promise(z=>setTimeout(z,1500));r=await get()}
-    if(!r.ok)throw Error(r.status===429?'busy':'blocked');
+    if(!r.ok)throw Error(r.status===429?'busy':r.status===403||r.status===451?'pause':'blocked');
     const t=await r.text(),title=(t.match(/^Title: (.*)$/m)||[])[1]?.trim();
     const ps=fromMarkdown(t.split(/^Markdown Content:\s*$/m).slice(1).join('\n')||t);
     if(ps.reduce((n,p)=>n+p.t.length,0)<200)throw Error('blocked');
@@ -505,7 +505,7 @@ async function run(){
     else{const ps=fromPlain(raw);it=await make(ps[0]&&ps[0].t.length<120&&ps.length>1?ps.shift().t:'',ps,'','')}
     $('box').value='';note('');openItem(it,true);
   }catch(e){
-    note(e.message==='busy'?'יותר מדי כתבות בדקה אחת. חכו רגע ונסו שוב.':e.message==='gone'?'הדף הזה כבר לא קיים.':e.message==='empty'?'לא מצאתי טקסט להקראה.':!navigator.onLine?'אין עכשיו אינטרנט בטלפון.':'לא הצלחתי לפתוח את הכתבה. אפשר לנסות שוב, או להעתיק את הטקסט שלה ולהדביק כאן.');
+    note(e.message==='busy'?'יותר מדי כתבות בדקה אחת. חכו רגע ונסו שוב.':e.message==='pause'?'אי אפשר לפתוח קישורים מהאתר הזה כרגע. נסו שוב בעוד כמה דקות, או העתיקו את הטקסט של הכתבה והדביקו כאן.':e.message==='gone'?'הדף הזה כבר לא קיים.':e.message==='empty'?'לא מצאתי טקסט להקראה.':!navigator.onLine?'אין עכשיו אינטרנט בטלפון.':'לא הצלחתי לפתוח את הכתבה. אפשר לנסות שוב, או להעתיק את הטקסט שלה ולהדביק כאן.');
   }finally{busy=false;$('go').textContent='הקראה'}
 }
 $('go').onclick=run;
